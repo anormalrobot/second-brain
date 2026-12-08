@@ -6,7 +6,7 @@ on:
 
 jobs:
   unittest:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # setup-python has no Python 3.9 build for newer Ubuntu
     strategy:
       fail-fast: false
       matrix:

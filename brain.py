@@ -206,12 +206,23 @@ def exclude(project, names):
         print(f"added {', '.join(missing)} to {path}")
 
 
+def hiding_override(project, note):
+    """The error for a generated AGENTS.override.md left in a project that has its own AGENTS.md, or None."""
+    override = project / "AGENTS.override.md"
+    if (project / "AGENTS.md").exists() and override.exists() and GENERATED.match(read(override)):
+        return f"{override} hides the project's AGENTS.md from Codex: delete it, or remove dir: from {note}"
+    return None
+
+
 def wire_project(vault, note, project, force):
     """Write CLAUDE.local.md, and AGENTS.override.md unless the project has its own AGENTS.md (an override would
-    hide it from Codex). Returns False when a file was refused."""
+    hide it from Codex). Returns False when a file was refused or an earlier override now hides an AGENTS.md."""
     ok = write_generated(project / "CLAUDE.local.md", claude_local(vault, note), force)
     names = ["CLAUDE.local.md"]
-    if not (project / "AGENTS.md").exists():
+    problem = hiding_override(project, note)
+    if problem:
+        ok = not fail(problem)
+    elif not (project / "AGENTS.md").exists():
         ok = write_generated(project / "AGENTS.override.md", codex_override(vault, note), force) and ok
         names.append("AGENTS.override.md")
     exclude(project, names)
@@ -286,8 +297,8 @@ def cmd_connect(vault, args):
     if (project / "AGENTS.md").exists():
         ok = False
         fail(f"refused to write {project / 'AGENTS.override.md'}: the project has an AGENTS.md, which an override "
-             f"would hide from Codex. Choose another route for Codex, for example a SessionStart hook that prints "
-             f"{tilde(vault)}/{note}.")
+             f"would hide from Codex. This needs a choice by hand, for example to use "
+             f"{note} in Claude Code only (CLAUDE.local.md only).")
         if not (project / "CLAUDE.md").exists():
             print("warning: with a CLAUDE.local.md, Claude Code reads the project's AGENTS.md only if its project "
                   "instructions setting is claude-md-and-agents-md", file=sys.stderr)
@@ -402,7 +413,9 @@ def lint(vault):
             warnings.append(f"{note}: directory not found: {project}")
             continue
         wants = [("CLAUDE.local.md", claude_local(vault, note))]
-        if (project / "AGENTS.md").exists():
+        if hiding_override(project, note):
+            errors.append(hiding_override(project, note))
+        elif (project / "AGENTS.md").exists():
             warnings.append(f"{project}: has an AGENTS.md, so Codex does not get {note} (no AGENTS.override.md)")
         else:
             wants.append(("AGENTS.override.md", codex_override(vault, note)))

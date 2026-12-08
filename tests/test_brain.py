@@ -161,7 +161,8 @@ class ConnectTest(BrainTest):
         (self.project / "AGENTS.md").write_text("team rules\n")
         code, output = self.run_brain("connect", str(self.project))
         self.assertEqual(code, 1)
-        self.assertIn("another route", output)
+        self.assertIn("CLAUDE.local.md only", output)
+        self.assertNotIn("hook", output)
         self.assertIn("claude-md-and-agents-md", output)
         self.assertFalse((self.project / "AGENTS.override.md").exists())
         self.assertTrue((self.project / "CLAUDE.local.md").exists())
@@ -170,6 +171,18 @@ class ConnectTest(BrainTest):
         errors, warnings = self.lint()
         self.assertEqual(errors, [])
         self.assertIn("has an AGENTS.md", "\n".join(warnings))
+
+    def test_team_agents_md_added_after_connect(self):
+        self.connect()
+        (self.project / "AGENTS.md").write_text("team rules\n")
+        code, output = self.run_brain("sync")
+        self.assertEqual(code, 1)
+        self.assertIn("AGENTS.override.md hides the project's AGENTS.md", output)
+        self.assertTrue((self.project / "AGENTS.override.md").exists())
+        self.assertIn("hides the project's AGENTS.md", "\n".join(self.lint()[0]))
+        (self.project / "AGENTS.override.md").unlink()
+        self.ok("sync")
+        self.assertEqual(self.lint()[0], [])
 
     def test_one_note_owns_one_directory(self):
         self.connect()

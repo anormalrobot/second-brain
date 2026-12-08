@@ -317,10 +317,8 @@ def cmd_connect(vault, args):
         print(f"created {path}")
     ok = wire_project(vault, note, project, args.force)
     if (project / "AGENTS.md").exists():
-        ok = False
-        fail(f"refused to write {project / 'AGENTS.override.md'}: the project has an AGENTS.md, which an override "
-             f"would hide from Codex. This needs a choice by hand, for example to use "
-             f"{note} in Claude Code only (CLAUDE.local.md only).")
+        print(f"warning: skipped {project / 'AGENTS.override.md'}: the project has an AGENTS.md, which an override "
+              f"would hide from Codex. {note} works in Claude Code only (CLAUDE.local.md only).", file=sys.stderr)
         if not (project / "CLAUDE.md").exists():
             print("warning: with a CLAUDE.local.md, Claude Code reads the project's AGENTS.md only if its project "
                   "instructions setting is claude-md-and-agents-md", file=sys.stderr)
@@ -474,6 +472,8 @@ def cmd_lint(vault, args):
     for message in warnings:
         print(f"warning: {message}")
     print(f"lint: {len(errors)} errors, {len(warnings)} warnings")
+    if errors:
+        print(f"fix, then run: {cmd(vault, 'lint')}")
     return 1 if errors else 0
 
 

@@ -39,6 +39,9 @@ brain sync                          # adds the profile block to ~/.claude/CLAUDE
 brain connect ~/code/my-project     # creates projects/my-project.md, CLAUDE.local.md, AGENTS.override.md
 ```
 
+If Codex is not installed yet (no `~/.codex`, or `$CODEX_HOME`), `brain sync` skips the Codex profile block; rerun
+`brain sync` after installing Codex.
+
 Then link the skill for both clients: `ln -s ~/src/second-brain/skills/brain ~/.claude/skills/brain` and
 `ln -s ~/src/second-brain/skills/brain ~/.agents/skills/brain` (older Codex versions read `~/.codex/skills`).
 
@@ -49,8 +52,8 @@ Then link the skill for both clients: `ln -s ~/src/second-brain/skills/brain ~/.
 - A project note owns one directory (its `dir:` field); `connect` refuses a directory another note owns.
 - `connect` lists both files in `.git/info/exclude`, never overwrites a file it did not write (or one you edited)
   unless you pass `--force`, and is safe to rerun. In a project with its own `AGENTS.md` it does not write
-  `AGENTS.override.md`, because that would hide the team file from Codex; there you choose by hand, for example to
-  use the note in Claude Code only (`CLAUDE.local.md`). Claude Code then reads that `AGENTS.md` only with its project
+  `AGENTS.override.md`, because that would hide the team file from Codex; it writes `CLAUDE.local.md`, prints a
+  warning and exits 0 (the note then works in Claude Code only). Claude Code then reads that `AGENTS.md` only with its project
   instructions setting at `claude-md-and-agents-md`. If a project gains an `AGENTS.md` later, sync and lint report
   the old override until you delete the generated `AGENTS.override.md` (and remove the note's `dir:` too if you
   do not want the project connected).
@@ -58,7 +61,7 @@ Then link the skill for both clients: `ln -s ~/src/second-brain/skills/brain ~/.
 ## Use
 
 Talk to the agent. When you state a preference or accept a decision, it records it in the project note with the
-date and your words, then shows you the diff; you approve the commit. The `brain` skill has the procedures:
+date and your words, then stages the named files and shows you `git diff --staged`; you approve, and it commits. The `brain` skill has the procedures:
 checkpoint the project's Now, record a decision, ingest one source from `raw/`, answer from the vault and file the
 answer back, lint.
 

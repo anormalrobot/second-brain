@@ -53,14 +53,14 @@ Always-loaded text costs attention in every session, so it stays short. `brain l
 
 ## Writing
 
-- The user approves durable changes. Make the edit, stage only the files you changed (`git -C <vault> add <file>`,
-  never `add -A`), show `git -C <vault> diff --staged` in full, and commit only after the user agrees. Never
+- The user approves durable changes. Make the edit, stage the named files you changed (`git -C "<vault>" add <file>`,
+  never `add -A`), show `git -C "<vault>" diff --staged`, ask, and commit only after the user approves. Never
   rewrite history.
 - Pages under `projects/` and `wiki/` start with frontmatter: `summary:` (one line; `index.md` shows it) and
   `updated:` (YYYY-MM-DD). Source pages also have `source: raw/<file>`.
 - Link with vault-relative paths without the extension: `[[projects/<slug>]]`, `[[wiki/topics/<topic>]]`.
-- Add one line to `log.md` for each meaningful change: `## [YYYY-MM-DD] kind | title`, where kind is one of
-  decision, preference, now, ingest, query, lint, note.
+- Add one line to `log.md` for each meaningful change: `## [YYYY-MM-DD] kind | title`, where kind is free text, for
+  example ingest, decision, update.
 - After editing `profile.md` or a project note, or adding, renaming or removing pages, run
   `brain --vault <this folder> sync`: it rewrites `index.md`'s catalog and the copies Codex reads. Always pass
   `--vault` (also to `brain --vault <this folder> lint`). Write your own text in `index.md` outside the generated

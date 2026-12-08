@@ -162,7 +162,8 @@ class ConnectTest(BrainTest):
         self.ok("init")
         (self.project / "AGENTS.md").write_text("team rules\n")
         code, output = self.run_brain("connect", str(self.project))
-        self.assertEqual(code, 1)
+        self.assertEqual(code, 0, output)  # a partial, intended outcome
+        self.assertIn("warning: skipped", output)
         self.assertIn("CLAUDE.local.md only", output)
         self.assertNotIn("hook", output)
         self.assertIn("claude-md-and-agents-md", output)

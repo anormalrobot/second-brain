@@ -7,14 +7,14 @@ description: Read and update the user's second brain, a Markdown vault (default 
 
 The vault path is named in the project's `CLAUDE.local.md` or `AGENTS.override.md` (default `~/second-brain-vault`).
 Below, VAULT is that path and NOTE is the project's note, `VAULT/projects/<slug>.md`. VAULT/AGENTS.md is the schema:
-read it before your first write in a session. Always name the vault when you run brain: `brain --vault VAULT sync`,
-`brain --vault VAULT lint`.
+read it before your first write in a session. Always name the vault, in quotes (paths may contain spaces), when you run brain: `brain --vault "VAULT" sync`,
+`brain --vault "VAULT" lint`.
 
 Every write follows the same rules: the smallest edit that does the job, dated evidence in the user's words, one
-`log.md` line, then `brain --vault VAULT sync` (after any change to NOTE, profile.md or the set of pages). Then
-commit only what you meant to change: stage those files by name (`git -C VAULT add <file>...`, never `add -A`),
-show `git -C VAULT diff --staged` in full, ask the user, and only after they agree run
-`git -C VAULT commit -m "<kind>: <title>"`.
+`log.md` line, then `brain --vault "VAULT" sync` (after any change to NOTE, profile.md or the set of pages). Then
+commit only what you meant to change: stage the named files (`git -C "VAULT" add <file>...`, never `add -A`),
+show `git -C "VAULT" diff --staged`, ask the user, and only after they approve commit with
+`git -C "VAULT" commit -m "<kind>: <title>"`.
 
 ## Checkpoint the project's Now
 
@@ -61,7 +61,7 @@ One source at a time, with the user involved.
 
 ## Lint
 
-1. Run `brain --vault VAULT lint`. Exit code 1 means errors: fix them (most are fixed by sync; size budgets by
+1. Run `brain --vault "VAULT" lint`. Exit code 1 means errors: fix them (most are fixed by sync; size budgets by
    tightening the note, moving history to log.md and reusable knowledge to wiki/topics/). Report the warnings.
 2. Then read for what the script cannot see: contradictions between pages, decisions that were superseded, claims
    without evidence or with your own conclusions presented as the user's, a `## Now` that no longer matches reality,

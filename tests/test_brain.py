@@ -294,7 +294,7 @@ class LintTest(BrainTest):
         self.ok("sync")
         output = self.errors()
         self.assertIn("wiki/topics/bare.md: frontmatter needs summary:", output)
-        self.assertIn("updated: is not a YYYY-MM-DD date", output)
+        self.assertIn("updated: is not a valid YYYY-MM-DD date", output)
         self.assertIn("source: must name an existing file in raw/", output)
         self.assertIn("missing section ## Open questions", output)
 
@@ -323,6 +323,40 @@ class LintTest(BrainTest):
         self.assertEqual(warnings, ["projects/my-app.md: ## Decisions entry without a date: - Use tabs."])
         self.assertIn("log.md: heading not in the form", "\n".join(errors))
 
+    def test_invalid_dates_are_reported(self):
+        self.note().write_text(self.note().read_text().replace(f"updated: {brain.today()}", "updated: 2026-02-30"))
+        with open(self.vault / "log.md", "a") as log:
+            log.write("\n## [2026-99-99] note | impossible\n")
+        (self.vault / "CLAUDE.md").write_text("hello\n")
+        self.ok("sync")
+        errors = "\n".join(self.lint()[0])
+        self.assertIn("projects/my-app.md: updated: is not a valid YYYY-MM-DD date", errors)
+        self.assertIn("log.md: invalid date: ## [2026-99-99]", errors)
+        self.assertIn("CLAUDE.md: should contain only", errors)
+
+    def test_link_forms(self):
+        (self.vault / "raw" / "my paper.pdf").write_text("pdf\n")
+        (self.vault / "raw" / "paper(v2).pdf").write_text("pdf\n")
+        (self.vault / "wiki" / "topics" / "a.md").write_text(
+            "---\nsummary: A.\nupdated: 2026-12-09\n---\n[[projects/my-app]] [p](<../../raw/my paper.pdf>) "
+            "[p](../../raw/paper(v2).pdf) [p](../../raw/paper\\(v2\\).pdf) [p](../../raw/paper(v2).pdf \"Title\") "
+            "[x](a((b)).md) [t](gone.md \"T\")\n")
+        self.note().write_text(self.note().read_text() + "[[wiki/topics/a]]\n")
+        self.ok("sync")
+        self.assertEqual(self.lint(), (["wiki/topics/a.md:5: broken link: gone.md"], []))
+
+    def test_paths_stay_inside_the_vault(self):
+        (self.vault / "wiki" / "sources" / "s.md").write_text(
+            "---\nsummary: S.\nupdated: 2026-12-09\nsource: raw/../profile.md\n---\n")
+        outside = self.home / "outside.md"
+        outside.write_text("secret\n")
+        (self.vault / "ext.md").symlink_to(outside)
+        self.note().write_text(self.note().read_text() + "[[wiki/sources/s]] [[ext]]\n")
+        self.ok("sync")
+        errors = "\n".join(self.lint()[0])
+        self.assertIn("wiki/sources/s.md: source: must name an existing file in raw/", errors)
+        self.assertIn("link leaves the vault: ext", errors)
+
     def test_quiet_vault_warns(self):
         log = self.vault / "log.md"
         log.write_text(log.read_text().replace(brain.today(), "2020-01-01"))
@@ -335,8 +369,12 @@ class LintTest(BrainTest):
         subprocess.run(GIT + ["-C", str(self.vault), "commit", "-qm", "init"], check=True)
         (self.vault / "raw" / "new.md").write_text("new source\n")
         self.assertEqual(self.lint()[0], [])
+        subprocess.run(GIT + ["-C", str(self.vault), "add", "raw/new.md"], check=True)
+        self.assertEqual(self.lint()[0], [])
         raw.write_text("changed\n")
         self.assertIn("raw/ is immutable, but raw/article.md changed (M)", self.errors())
+        raw.unlink()
+        self.assertIn("raw/ is immutable, but raw/article.md changed (D)", self.errors())
 
     def test_vault_without_git_warns(self):
         import shutil

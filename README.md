@@ -14,12 +14,20 @@ cp -r second-brain/vault ~/second-brain-vault
 cd ~/second-brain-vault && git init
 ```
 
+Optionally link the `brain` skill for both clients (run from the directory you cloned into):
+
+```sh
+mkdir -p ~/.claude/skills ~/.agents/skills && ln -s "$PWD/second-brain/skill/brain" ~/.claude/skills/brain && ln -s "$PWD/second-brain/skill/brain" ~/.agents/skills/brain
+```
+
 ## Use
 
 **Claude Code**: `claude --add-dir ~/second-brain-vault`, or `/add-dir ~/second-brain-vault` in a session. Set
 `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` if you want the vault's `CLAUDE.md` loaded too.
 
 **Codex**: `codex --add-dir ~/second-brain-vault`, and tell it to read the vault's `AGENTS.md`.
+
+With the skill linked, type `/brain` (Codex: `$brain`) or just start working; the env var becomes optional.
 
 That's it.
 

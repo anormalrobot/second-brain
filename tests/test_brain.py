@@ -1,4 +1,5 @@
-"""Tests for brain.py. Everything happens in a temporary HOME: the real vault, ~/.claude and ~/.codex are never used."""
+"""Tests for brain.py. Everything happens in a temporary HOME with git redirection variables cleared: the real vault,
+~/.claude, ~/.codex and the repository the tests run from are never used."""
 import contextlib
 import io
 import os
@@ -20,12 +21,15 @@ class BrainTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.home = Path(self.tmp.name).resolve()
-        env = {"HOME": str(self.home), "GIT_CONFIG_NOSYSTEM": "1"}
-        patcher = mock.patch.dict(os.environ, env)
+        # brain.py and every subprocess here inherit os.environ: drop anything that could point git (or brain) at
+        # a real repository, index, config or template.
+        env = {k: v for k, v in os.environ.items()
+               if not k.startswith("GIT_") and k not in ("BRAIN_VAULT", "CODEX_HOME")}
+        env.update(HOME=str(self.home), XDG_CONFIG_HOME=str(self.home / ".config"), GIT_CONFIG_NOSYSTEM="1",
+                   GIT_CEILING_DIRECTORIES=str(self.home.parent))
+        patcher = mock.patch.dict(os.environ, env, clear=True)
         patcher.start()
         self.addCleanup(patcher.stop)
-        for name in ("BRAIN_VAULT", "CODEX_HOME"):
-            os.environ.pop(name, None)
         self.vault = self.home / "second-brain-vault"
         self.project = self.home / "code" / "my app"
         self.project.mkdir(parents=True)

@@ -21,5 +21,3 @@ keep it useful. You may edit it freely.
 - Prefer updating a note over appending to it; remove what is outdated.
 - Keep `index.md` and `log.md` roughly in step with what you change.
 - Never store secrets.
-- Committing to git is a convenience: do it when you like, with a short message.
-- Use your judgment.

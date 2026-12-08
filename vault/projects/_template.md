@@ -1,15 +1,7 @@
----
-summary: One line about the project.
-updated: YYYY-MM-DD
-dir: ~/code/<project>
----
-# <Project name>
+# <Project>
 
 ## Preferences
 
 ## Now
-YYYY-MM-DD: nothing recorded yet.
 
 ## Decisions
-
-## Open questions

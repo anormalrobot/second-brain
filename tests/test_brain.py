@@ -85,7 +85,7 @@ class InitTest(BrainTest):
     def test_commands_need_a_vault(self):
         code, output = self.run_brain("lint")
         self.assertEqual(code, 1)
-        self.assertIn("brain init", output)
+        self.assertIn("init`", output)
 
 
 class ConnectTest(BrainTest):
@@ -185,6 +185,24 @@ class ConnectTest(BrainTest):
         (self.project / "AGENTS.override.md").unlink()
         self.ok("sync")
         self.assertEqual(self.lint()[0], [])
+
+    def test_override_fix_is_only_to_delete_it(self):
+        self.connect()
+        (self.project / "AGENTS.md").write_text("team rules\n")
+        text = "\n".join(self.lint()[0])
+        self.assertIn("delete it", text)
+        self.assertNotIn("delete it, or remove dir:", text)
+
+    def test_command_hints_name_the_vault(self):
+        import shlex
+        quoted = shlex.quote(str(self.vault))
+        self.assertIn(f"brain --vault {quoted} sync", self.ok("init"))
+        (self.vault / "index.md").write_text((self.vault / "index.md").read_text().replace("# ", "# x ", 1))
+        (self.vault / "log.md").unlink()
+        text = "\n".join(self.lint()[0])
+        self.assertIn(f"brain --vault {quoted} init", text)
+        self.assertNotIn("`brain sync", text)
+        self.assertNotIn("`brain init", text)
 
     def test_one_note_owns_one_directory(self):
         self.connect()

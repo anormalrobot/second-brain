@@ -223,11 +223,16 @@ def exclude(project, names):
         print(f"added {', '.join(missing)} to {path}")
 
 
+def cmd(vault, rest):
+    """A runnable command hint that names the selected vault."""
+    return f"brain --vault {shlex.quote(str(vault))} {rest}"
+
+
 def hiding_override(project, note):
     """The error for a generated AGENTS.override.md left in a project that has its own AGENTS.md, or None."""
     override = project / "AGENTS.override.md"
     if (project / "AGENTS.md").exists() and override.exists() and GENERATED.match(read(override)):
-        return f"{override} hides the project's AGENTS.md from Codex: delete it, or remove dir: from {note}"
+        return f"{override} hides the project's AGENTS.md from Codex: delete it (and remove dir: from {note} if the project should not be connected)"
     return None
 
 
@@ -253,7 +258,7 @@ def user_targets(vault):
     profile = front(read(vault / "profile.md"))[1].strip()
     codex = expand(os.environ.get("CODEX_HOME") or "~/.codex")
     targets = [(Path.home() / ".claude", "CLAUDE.md", f"{line}\n{claude_import(vault / 'profile.md')}"),
-               (codex, "AGENTS.md", f"{line} Below is a copy of `{v}/profile.md`, written by `brain sync`.\n\n{profile}")]
+               (codex, "AGENTS.md", f"{line} Below is a copy of `{v}/profile.md`, written by `{cmd(vault, 'sync')}`.\n\n{profile}")]
     return [(folder / name, block) for folder, name, block in targets if folder.is_dir()]
 
 
@@ -278,8 +283,8 @@ def cmd_init(vault, args):
                 write_index(vault)
     if not (vault / ".git").exists() and git(vault, "init", "-q") is not None:
         print(f"initialized a git repository in {vault}")
-    print(f"vault ready: {vault}\nnext: `brain sync` (wires ~/.claude/CLAUDE.md and ~/.codex/AGENTS.md), "
-          f"then `brain connect <project-dir>` for each project")
+    print(f"vault ready: {vault}\nnext: `{cmd(vault, 'sync')}` (wires ~/.claude/CLAUDE.md and ~/.codex/AGENTS.md), "
+          f"then `{cmd(vault, 'connect <project-dir>')}` for each project")
     return 0
 
 
@@ -365,7 +370,7 @@ def lint(vault):
     errors, warnings = [], []
     for name in ("AGENTS.md", "CLAUDE.md", "profile.md", "index.md", "log.md"):
         if not (vault / name).is_file():
-            errors.append(f"{name}: missing (run `brain init`)")
+            errors.append(f"{name}: missing (run `{cmd(vault, 'init')}`)")
     if errors:
         return errors, warnings
     if read(vault / "CLAUDE.md").strip() != "@AGENTS.md":
@@ -412,7 +417,7 @@ def lint(vault):
                  for rel in pages(vault) if rel.startswith("wiki/") and not inbound.get(rel)]
 
     if get_block(read(vault / "index.md"), "index") != index_block(vault):
-        errors.append("index.md: catalog out of date (run `brain sync`)")
+        errors.append(f"index.md: catalog out of date (run `{cmd(vault, 'sync')}`)")
     dates = []
     for line in read(vault / "log.md").splitlines():
         if line.startswith("## "):
@@ -442,13 +447,13 @@ def lint(vault):
             if current == "foreign":
                 warnings.append(f"{project / name}: not written by brain; {note} may not be loaded")
             elif current != "current":
-                errors.append(f"{project / name}: {current} (run `brain sync`{' --force' if current == 'edited' else ''})")
+                errors.append(f"{project / name}: {current} (run `{cmd(vault, 'sync')}{' --force' if current == 'edited' else ''}`)")
     for path, block in user_targets(vault):
         current = get_block(read(path), "profile") if path.exists() else None
         if current is None:
-            warnings.append(f"{path}: no second-brain block (run `brain sync`)")
+            warnings.append(f"{path}: no second-brain block (run `{cmd(vault, 'sync')}`)")
         elif current != block:
-            errors.append(f"{path}: second-brain block out of date (run `brain sync`)")
+            errors.append(f"{path}: second-brain block out of date (run `{cmd(vault, 'sync')}`)")
     codex_override_file = expand(os.environ.get("CODEX_HOME") or "~/.codex") / "AGENTS.override.md"
     if codex_override_file.exists():
         warnings.append(f"{codex_override_file} exists, so Codex ignores the profile in AGENTS.md next to it")
@@ -492,7 +497,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     vault = expand(args.vault or os.environ.get("BRAIN_VAULT") or "~/second-brain-vault")
     if args.command != "init" and not (vault / "AGENTS.md").is_file():
-        return fail(f"no vault at {vault} (run `brain init`, or pass `brain --vault PATH ...`)")
+        return fail(f"no vault at {vault} (run `{cmd(vault, 'init')}`, or pass `brain --vault PATH ...`)")
     return {"init": cmd_init, "connect": cmd_connect, "sync": cmd_sync, "lint": cmd_lint}[args.command](vault, args)
 
 

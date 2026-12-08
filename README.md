@@ -52,7 +52,8 @@ Then link the skill for both clients: `ln -s ~/src/second-brain/skills/brain ~/.
   `AGENTS.override.md`, because that would hide the team file from Codex; there you choose by hand, for example to
   use the note in Claude Code only (`CLAUDE.local.md`). Claude Code then reads that `AGENTS.md` only with its project
   instructions setting at `claude-md-and-agents-md`. If a project gains an `AGENTS.md` later, sync and lint report
-  the old override until you delete it or remove the note's `dir:`.
+  the old override until you delete the generated `AGENTS.override.md` (and remove the note's `dir:` too if you
+  do not want the project connected).
 
 ## Use
 

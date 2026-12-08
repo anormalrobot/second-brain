@@ -53,15 +53,18 @@ Always-loaded text costs attention in every session, so it stays short. `brain l
 
 ## Writing
 
-- The user approves durable changes. Make the edit, show the diff (`git -C <vault> diff`), and commit only after
-  the user agrees. Never rewrite history.
+- The user approves durable changes. Make the edit, stage only the files you changed (`git -C <vault> add <file>`,
+  never `add -A`), show `git -C <vault> diff --staged` in full, and commit only after the user agrees. Never
+  rewrite history.
 - Pages under `projects/` and `wiki/` start with frontmatter: `summary:` (one line; `index.md` shows it) and
   `updated:` (YYYY-MM-DD). Source pages also have `source: raw/<file>`.
 - Link with vault-relative paths without the extension: `[[projects/<slug>]]`, `[[wiki/topics/<topic>]]`.
 - Add one line to `log.md` for each meaningful change: `## [YYYY-MM-DD] kind | title`, where kind is one of
   decision, preference, now, ingest, query, lint, note.
-- After editing a project note or adding, renaming or removing pages, run `brain sync`: it rewrites `index.md`'s
-  catalog and the copies Codex reads. Write your own text in `index.md` outside the generated block.
+- After editing `profile.md` or a project note, or adding, renaming or removing pages, run
+  `brain --vault <this folder> sync`: it rewrites `index.md`'s catalog and the copies Codex reads. Always pass
+  `--vault` (also to `brain --vault <this folder> lint`). Write your own text in `index.md` outside the generated
+  block.
 - Never modify files in `raw/`. To add a source, copy it in; to drop one, ask the user.
 
 ## Procedures
@@ -74,5 +77,5 @@ The `brain` skill has the step-by-step versions. In short:
   `wiki/sources/<slug>.md`; update the pages it affects, citing it; log; sync; show the diff.
 - **Query**: read `index.md`, then the relevant pages and their sources; answer with citations and say what the
   vault does not know. If the answer will be useful again, offer to file it as a `wiki/topics/` page.
-- **Lint**: run `brain lint` and fix what it reports, then read for what a script cannot see: contradictions,
+- **Lint**: run `brain --vault <this folder> lint` and fix what it reports, then read for what a script cannot see: contradictions,
   superseded decisions, claims without evidence, a stale `## Now`. Propose fixes; apply the ones the user approves.

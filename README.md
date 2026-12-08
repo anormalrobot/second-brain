@@ -32,7 +32,8 @@ Python 3.9 or newer and git; nothing else.
 
 ```sh
 git clone https://github.com/anormalrobot/second-brain.git ~/src/second-brain
-ln -s ~/src/second-brain/brain.py ~/.local/bin/brain
+mkdir -p ~/.local/bin ~/.claude/skills ~/.agents/skills
+ln -s ~/src/second-brain/brain.py ~/.local/bin/brain     # ~/.local/bin must be on your PATH
 brain init                          # creates ~/second-brain-vault (or adds missing files to an existing one)
 brain sync                          # adds the profile block to ~/.claude/CLAUDE.md and ~/.codex/AGENTS.md
 brain connect ~/code/my-project     # creates projects/my-project.md, CLAUDE.local.md, AGENTS.override.md
@@ -41,14 +42,17 @@ brain connect ~/code/my-project     # creates projects/my-project.md, CLAUDE.loc
 Then link the skill for both clients: `ln -s ~/src/second-brain/skills/brain ~/.claude/skills/brain` and
 `ln -s ~/src/second-brain/skills/brain ~/.agents/skills/brain` (older Codex versions read `~/.codex/skills`).
 
-- Use another vault with `--vault PATH` or `BRAIN_VAULT=PATH`.
+- Use another vault with `brain --vault PATH <command>` or `BRAIN_VAULT=PATH`; the skill always passes `--vault`.
 - Claude Code asks once to approve the import from outside the project. Agents write to the vault from other
   projects, so allow that folder: `additionalDirectories` in Claude Code's settings, `writable_roots` under
   `[sandbox_workspace_write]` in Codex's `config.toml`.
+- A project note owns one directory (its `dir:` field); `connect` refuses a directory another note owns.
 - `connect` lists both files in `.git/info/exclude`, never overwrites a file it did not write (or one you edited)
   unless you pass `--force`, and is safe to rerun. In a project with its own `AGENTS.md` it does not write
-  `AGENTS.override.md`, because that would hide the team file from Codex: pick another route for Codex there.
-  Claude Code then reads that `AGENTS.md` only with its project instructions setting at `claude-md-and-agents-md`.
+  `AGENTS.override.md`, because that would hide the team file from Codex; there you choose by hand, for example to
+  use the note in Claude Code only (`CLAUDE.local.md`). Claude Code then reads that `AGENTS.md` only with its project
+  instructions setting at `claude-md-and-agents-md`. If a project gains an `AGENTS.md` later, sync and lint report
+  the old override until you delete it or remove the note's `dir:`.
 
 ## Use
 
@@ -57,7 +61,7 @@ date and your words, then shows you the diff; you approve the commit. The `brain
 checkpoint the project's Now, record a decision, ingest one source from `raw/`, answer from the vault and file the
 answer back, lint.
 
-- `brain sync` after the vault changes: rewrites `index.md`'s catalog and the Codex copies.
+- `brain sync` after the vault changes (profile, notes, pages): rewrites `index.md`'s catalog and the Codex copies.
 - `brain lint` checks frontmatter, links, orphans, size budgets, the log, stale or hand-edited generated files and
   changes to `raw/`. No model calls; exit code 1 on errors.
 

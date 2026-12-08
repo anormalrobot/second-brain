@@ -5,13 +5,16 @@ description: Read and update the user's second brain, a Markdown vault (default 
 
 # Second brain
 
-The vault path is named in the project's `CLAUDE.local.md` or `AGENTS.override.md` (default `~/second-brain-vault`;
-`brain` reads `--vault` or `$BRAIN_VAULT`). Below, VAULT is that path and NOTE is the project's note,
-`VAULT/projects/<slug>.md`. VAULT/AGENTS.md is the schema: read it before your first write in a session.
+The vault path is named in the project's `CLAUDE.local.md` or `AGENTS.override.md` (default `~/second-brain-vault`).
+Below, VAULT is that path and NOTE is the project's note, `VAULT/projects/<slug>.md`. VAULT/AGENTS.md is the schema:
+read it before your first write in a session. Always name the vault when you run brain: `brain --vault VAULT sync`,
+`brain --vault VAULT lint`.
 
 Every write follows the same rules: the smallest edit that does the job, dated evidence in the user's words, one
-`log.md` line, `brain sync`, then show `git -C VAULT diff` (and `git -C VAULT status` for new files). Commit only
-after the user agrees: `git -C VAULT add -A && git -C VAULT commit -m "<kind>: <title>"`.
+`log.md` line, then `brain --vault VAULT sync` (after any change to NOTE, profile.md or the set of pages). Then
+commit only what you meant to change: stage those files by name (`git -C VAULT add <file>...`, never `add -A`),
+show `git -C VAULT diff --staged` in full, ask the user, and only after they agree run
+`git -C VAULT commit -m "<kind>: <title>"`.
 
 ## Checkpoint the project's Now
 
@@ -20,7 +23,7 @@ Use at the end of substantive work, or when the user asks to save progress.
    has to act (the user or an agent). Do not keep the old text there; it is in git and log.md.
 2. Set `updated:` in the frontmatter to today.
 3. Append `## [YYYY-MM-DD] now | <project>: <one-line state>` to VAULT/log.md.
-4. `brain sync`, show the diff, commit on approval.
+4. Sync, stage, show the staged diff, commit on approval.
 
 ## Record a preference or decision
 
@@ -31,8 +34,8 @@ decisions; put them under `## Open questions` and say so.
 2. Write one bullet: the rule, then `(user, YYYY-MM-DD: "exact words")`. Keep the quote short but verbatim.
 3. Remove or strike through (`~~old~~ superseded YYYY-MM-DD`) what it replaces. Two contradictory rules must never
    stand side by side.
-4. Update `updated:`, append `## [YYYY-MM-DD] decision | <title>` (or `preference`) to log.md, `brain sync`, show
-   the diff, commit on approval.
+4. Update `updated:`, append `## [YYYY-MM-DD] decision | <title>` (or `preference`) to log.md, sync (profile.md
+   too: Codex reads a copy), stage, show the staged diff, commit on approval.
 
 ## Ingest one source
 
@@ -44,7 +47,7 @@ One source at a time, with the user involved.
    summary and the key points, each pointing to where it is in the source.
 4. Update the topic pages and project notes it affects. Each new claim cites `[[wiki/sources/<slug>]]`. Note
    contradictions with existing pages instead of silently overwriting them.
-5. Append `## [YYYY-MM-DD] ingest | <title>` to log.md, `brain sync`, show the diff, commit on approval.
+5. Append `## [YYYY-MM-DD] ingest | <title>` to log.md, sync, stage, show the staged diff, commit on approval.
 
 ## Answer from the vault and file the answer back
 
@@ -54,14 +57,14 @@ One source at a time, with the user involved.
    does not know.
 3. If the answer is worth keeping, offer to file it: `VAULT/wiki/topics/<slug>.md` with frontmatter, the answer,
    and a `## Sources` list of the pages and raw files used. Link it from the project notes that need it.
-4. Append `## [YYYY-MM-DD] query | <title>` to log.md, `brain sync`, show the diff, commit on approval.
+4. Append `## [YYYY-MM-DD] query | <title>` to log.md, sync, stage, show the staged diff, commit on approval.
 
 ## Lint
 
-1. Run `brain lint`. Exit code 1 means errors: fix them (most are fixed by `brain sync`; size budgets by
+1. Run `brain --vault VAULT lint`. Exit code 1 means errors: fix them (most are fixed by sync; size budgets by
    tightening the note, moving history to log.md and reusable knowledge to wiki/topics/). Report the warnings.
 2. Then read for what the script cannot see: contradictions between pages, decisions that were superseded, claims
    without evidence or with your own conclusions presented as the user's, a `## Now` that no longer matches reality,
    topics mentioned often that deserve a page.
 3. List the fixes you propose; apply only the ones the user approves. Append `## [YYYY-MM-DD] lint | <summary>`,
-   `brain sync`, show the diff, commit on approval.
+   sync, stage, show the staged diff, commit on approval.

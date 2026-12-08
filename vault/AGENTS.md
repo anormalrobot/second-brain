@@ -1,34 +1,27 @@
 # Second brain: instructions for agents
 
-This folder is the user's second brain: plain Markdown in a git repository (Obsidian can open it). Coding agents
-(Claude Code, Codex) read it for context and keep it up to date. The user steers and approves; you do the writing.
-These rules apply whenever you read or write anything here, whether your session started in this folder or in a
-project that links to it.
+This folder is the user's second brain: plain Markdown in a git repository (Obsidian can open it). A coding agent
+(Claude Code, Codex) was given access to it, usually next to the project it is working on. Read it for context and
+keep it up to date. The user steers and approves; you do the writing.
 
 ## Layout
 
-| Path | Holds | Loaded |
-|---|---|---|
-| `profile.md` | The user's general preferences: true in every project (language, answer style). | Always, everywhere |
-| `projects/<slug>.md` | One note per project: `## Preferences`, `## Now`, `## Decisions`, `## Open questions`. | Always, in that project |
-| `index.md` | Catalog: one line per page, grouped. Read it first when looking for anything. | On demand |
-| `log.md` | Append-only history: `## [YYYY-MM-DD] kind \| title`, newest last. | On demand |
-| `wiki/topics/` | Knowledge that is useful beyond one project. | On demand |
-| `wiki/sources/` | One summary page per raw source. | On demand |
-| `raw/` | Immutable sources the user chose to keep: articles, handoffs, transcript excerpts. | On demand |
-| `archive/` | Retired material. Never cite it as current. | Never |
+| Path | Holds |
+|---|---|
+| `AGENTS.md` | These instructions. `CLAUDE.md` only imports this file. |
+| `profile.md` | The user's general preferences: true in every project (language, answer style). |
+| `projects/<slug>.md` | One note per project: `## Preferences`, `## Now`, `## Decisions`, `## Open questions`. Copy `projects/_template.md` to start one. |
+| `index.md` | Catalog: one line per page, grouped. Read it first when looking for anything. |
+| `log.md` | Append-only history: `## [YYYY-MM-DD] kind \| title`, newest last. |
+| `wiki/topics/` | Knowledge that is useful beyond one project. |
+| `wiki/sources/` | One summary page per raw source. |
+| `raw/` | Immutable sources the user chose to keep: articles, handoffs, transcript excerpts. |
 
-"Always" means a client loads the file at session start and again after compaction: Claude Code through imports in
-`~/.claude/CLAUDE.md` and the project's `CLAUDE.local.md`, Codex through copies that `brain sync` writes into
-`~/.codex/AGENTS.md` and the project's `AGENTS.override.md`. Never edit those generated files; edit the vault.
+## At the start of a session
 
-## Size budgets
-
-Always-loaded text costs attention in every session, so it stays short. `brain lint` fails when a budget is exceeded.
-- `profile.md`: at most 60 lines.
-- A project note: at most 150 lines and 10,000 characters. Stay under budget by tightening, not by moving text
-  out of sight: history goes to `log.md`, reusable knowledge to `wiki/topics/`.
-- This file: at most 200 lines.
+Read `profile.md`. If the user names a project, or the folder you work in matches the `dir:` of a note in
+`projects/`, read that note. If there is no note for the project and the user wants one, copy
+`projects/_template.md`. Read anything else (index, wiki, sources) only when you need it.
 
 ## What goes where
 
@@ -38,8 +31,10 @@ Always-loaded text costs attention in every session, so it stays short. `brain l
   changelogs.
 - `## Now`: the current state and the next step, a few dated lines. Replace it; do not append to it.
 - `## Decisions`: decisions the user accepted. Proposals and your own conclusions go to `## Open questions` until
-  the user accepts them.
+  the user accepts them. Remove what a new decision supersedes; two contradictory rules never stand side by side.
 - `wiki/topics/<topic>.md`: knowledge worth reusing across projects; link it from the project notes that need it.
+- Keep `profile.md` under about 60 lines and each project note under about 150. Tighten rather than grow: history
+  goes to `log.md`, reusable knowledge to `wiki/topics/`.
 - Never store secrets, credentials or other people's personal data.
 
 ## Evidence
@@ -53,29 +48,32 @@ Always-loaded text costs attention in every session, so it stays short. `brain l
 
 ## Writing
 
-- The user approves durable changes. Make the edit, stage the named files you changed (`git -C "<vault>" add <file>`,
-  never `add -A`), show `git -C "<vault>" diff --staged`, ask, and commit only after the user approves. Never
-  rewrite history.
-- Pages under `projects/` and `wiki/` start with frontmatter: `summary:` (one line; `index.md` shows it) and
-  `updated:` (YYYY-MM-DD). Source pages also have `source: raw/<file>`.
+- Pages under `projects/` and `wiki/` start with frontmatter: `summary:` (one line) and `updated:` (YYYY-MM-DD).
+  Source pages also have `source: raw/<file>`.
 - Link with vault-relative paths without the extension: `[[projects/<slug>]]`, `[[wiki/topics/<topic>]]`.
-- Add one line to `log.md` for each meaningful change: `## [YYYY-MM-DD] kind | title`, where kind is free text, for
-  example ingest, decision, update.
-- After editing `profile.md` or a project note, or adding, renaming or removing pages, run
-  `brain --vault <this folder> sync`: it rewrites `index.md`'s catalog and the copies Codex reads. Always pass
-  `--vault` (also to `brain --vault <this folder> lint`). Write your own text in `index.md` outside the generated
-  block.
-- Never modify files in `raw/`. To add a source, copy it in; to drop one, ask the user.
+- When you add, rename or remove a page, update its line in `index.md`: `- [[path]] — summary`.
+- Add one line to `log.md` for each meaningful change: `## [YYYY-MM-DD] kind | title` (kind: decision, preference,
+  now, ingest, query, ...). Never edit earlier entries.
+- Never modify files in `raw/`. To add a source, copy it in unchanged; to drop one, ask the user.
+- Ingest one source at a time: put it in `raw/`, read it, tell the user the key takeaways and which pages you would
+  change, wait for their direction, then write `wiki/sources/<slug>.md` and update the pages it affects, citing it.
+- When you answer from the vault, cite the pages you used and say what the vault does not know. If the answer will
+  be useful again, offer to file it as a `wiki/topics/` page.
 
-## Procedures
+## The user approves durable changes
 
-The `brain` skill has the step-by-step versions. In short:
-- **Checkpoint**: replace the project's `## Now` with today's state and next step; log it; sync; show the diff.
-- **Record a decision or preference**: add a dated bullet with the user's words to `## Decisions` or
-  `## Preferences` (profile.md if it holds in every project); remove what it supersedes; log; sync; show the diff.
-- **Ingest** one source at a time: the file goes into `raw/`; read it and discuss the takeaways with the user; write
-  `wiki/sources/<slug>.md`; update the pages it affects, citing it; log; sync; show the diff.
-- **Query**: read `index.md`, then the relevant pages and their sources; answer with citations and say what the
-  vault does not know. If the answer will be useful again, offer to file it as a `wiki/topics/` page.
-- **Lint**: run `brain --vault <this folder> lint` and fix what it reports, then read for what a script cannot see: contradictions,
-  superseded decisions, claims without evidence, a stale `## Now`. Propose fixes; apply the ones the user approves.
+1. Make the smallest edit that does the job, plus its `log.md` line.
+2. Stage the files you changed by name: `git -C <vault> add <file>...` (never `add -A`).
+3. Show `git -C <vault> diff --staged` and ask.
+4. Commit only after the user approves: `git -C <vault> commit -m "<kind>: <title>"`. Never rewrite history.
+
+## Self-check
+
+Before you commit, and whenever the user asks you to check the vault:
+- Each page under `projects/` and `wiki/` has `summary:` and `updated:`, and a line in `index.md`.
+- Every `[[link]]` points to a file that exists.
+- No note has outgrown its size; no `## Now` is stale; no two rules contradict each other.
+- Every preference and decision has a date and a user quote; your own conclusions are labelled.
+- `git -C <vault> status raw/` shows only added files, never modified or deleted ones.
+- `log.md` has one entry for the change.
+Report what you find and propose fixes; apply the ones the user approves.

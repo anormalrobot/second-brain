@@ -1,13 +1,14 @@
 ---
-summary: Project note for {title}.
-updated: {today}
+summary: One line about the project.
+updated: YYYY-MM-DD
+dir: ~/code/<project>
 ---
-# {title}
+# <Project name>
 
 ## Preferences
 
 ## Now
-{today}: connected to the second brain; nothing recorded yet.
+YYYY-MM-DD: nothing recorded yet.
 
 ## Decisions
 

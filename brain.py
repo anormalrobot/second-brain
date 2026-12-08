@@ -85,10 +85,6 @@ def set_field(text, key, value):
     return f"---\n{head}\n---\n{text[match.end():]}"
 
 
-def note_dirs(text):
-    return [d.strip() for d in front(text)[0].get("dirs", "").split(",") if d.strip()]
-
-
 def sections(body):
     """{heading: text} for the `## ` sections of a page."""
     parts = re.split(r"^## +(.+?)[ \t]*$", body, flags=re.M)
@@ -234,11 +230,11 @@ def user_targets(vault):
 
 
 def projects(vault):
-    """(note, project dir) pairs from the `dirs:` field of each project note."""
+    """(note, project dir) pairs from the `dir:` field of the project notes; a note owns at most one directory."""
     for rel in pages(vault):
-        if rel.startswith("projects/"):
-            for d in note_dirs(read(vault / rel)):
-                yield rel, expand(d)
+        d = front(read(vault / rel))[0].get("dir") if rel.startswith("projects/") else None
+        if d:
+            yield rel, expand(d)
 
 
 # Commands.
@@ -260,7 +256,7 @@ def cmd_init(vault, args):
 
 
 def cmd_connect(vault, args):
-    project = expand(args.dir)
+    project = expand(args.dir).resolve()
     if not project.is_dir():
         return fail(f"not a directory: {project}")
     slug = args.slug or re.sub(r"[^a-z0-9]+", "-", project.name.lower()).strip("-") or "project"
@@ -268,19 +264,21 @@ def cmd_connect(vault, args):
         return fail(f"invalid slug: {slug!r}")
     note = f"projects/{slug}.md"
     path, d = vault / note, tilde(project)
+    for other, other_dir in projects(vault):
+        if other != note and other_dir.resolve() == project:
+            return fail(f"{project} is already connected as {other}")
     if path.exists():
         text = read(path)
-        dirs = note_dirs(text)
-        if d not in dirs:
-            if dirs and not args.slug:
-                return fail(f"{note} already belongs to {', '.join(dirs)}; pass --slug {slug} to add this "
-                            f"directory to it, or another --slug for a new note")
-            write(path, set_field(text, "dirs", ", ".join(dirs + [d])))
-            print(f"added {d} to {path}")
+        current = front(text)[0].get("dir")
+        if current and expand(current).resolve() != project:
+            return fail(f"{note} belongs to {current}; pass another --slug")
+        if not current:
+            write(path, set_field(text, "dir", d))
+            print(f"added dir: {d} to {path}")
     else:
         template = vault / "projects" / "_template.md"
         text = read(template if template.exists() else TEMPLATE / "projects" / "_template.md")
-        write(path, set_field(text.replace("{title}", project.name).replace("{today}", today()), "dirs", d))
+        write(path, set_field(text.replace("{title}", project.name).replace("{today}", today()), "dir", d))
         with open(vault / "log.md", "a", encoding="utf-8") as log:
             log.write(f"\n## [{today()}] note | connected {d} as {note}\n")
         print(f"created {path}")

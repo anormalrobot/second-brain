@@ -28,7 +28,7 @@ that file after compaction):
 
 ```sh
 ln -s ~/second-brain-vault/projects/<name>.md CLAUDE.local.md
-echo CLAUDE.local.md >> .git/info/exclude   # in a git repo, so it isn't committed
+echo CLAUDE.local.md >> "$(git rev-parse --git-path info/exclude)"   # in a git repo, so it isn't committed
 ```
 
 **Codex**: `codex --add-dir ~/second-brain-vault`, and tell it to read the vault's `AGENTS.md`.

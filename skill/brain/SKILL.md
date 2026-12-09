@@ -14,9 +14,10 @@ The user's second brain is a plain Markdown vault at `~/second-brain-vault` (edi
 4. When the user decides or corrects something, update that note. If it holds in every project, put it in
    `profile.md` instead.
 5. If the project has no note, create one from `projects/_template.md`.
-6. In Claude Code, if the project root has no `CLAUDE.local.md`, link the note there so it is reloaded after
-   compaction: `ln -s ~/second-brain-vault/projects/<name>.md CLAUDE.local.md`, and in a git repo add
-   `CLAUDE.local.md` to `.git/info/exclude`. If a `CLAUDE.local.md` already exists, leave it and tell the user.
+6. In Claude Code, if the project root has no `CLAUDE.local.md`, symlink the note there by its absolute path so it is
+   reloaded after compaction, and in a git repo add `CLAUDE.local.md` to
+   `$(git rev-parse --git-path info/exclude)`. If a different `CLAUDE.local.md` already exists, leave it and tell the
+   user.
 
 If you cannot read the vault, tell the user to start with `--add-dir ~/second-brain-vault` (in Claude Code also
 `/add-dir ~/second-brain-vault`).

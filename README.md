@@ -22,12 +22,18 @@ mkdir -p ~/.claude/skills ~/.agents/skills && ln -s "$PWD/second-brain/skill/bra
 
 ## Use
 
-**Claude Code**: `claude --add-dir ~/second-brain-vault`, or `/add-dir ~/second-brain-vault` in a session. Set
-`CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` if you want the vault's `CLAUDE.md` loaded too.
+**Claude Code**: `claude --add-dir ~/second-brain-vault`, or `/add-dir ~/second-brain-vault` in a session. To keep a
+project's preferences after compaction, link its note as `CLAUDE.local.md` in the project root (Claude Code reloads
+that file after compaction):
+
+```sh
+ln -s ~/second-brain-vault/projects/<name>.md CLAUDE.local.md
+echo CLAUDE.local.md >> .git/info/exclude   # in a git repo, so it isn't committed
+```
 
 **Codex**: `codex --add-dir ~/second-brain-vault`, and tell it to read the vault's `AGENTS.md`.
 
-With the skill linked, type `/brain` (Codex: `$brain`) or just start working; the env var becomes optional.
+With the skill linked, type `/brain` (Codex: `$brain`) or just start working; in Claude Code it also creates the link.
 
 That's it.
 

@@ -6,12 +6,11 @@ Claude Code or Codex next to your project. The agent reads it and keeps it up to
 
 ## Setup
 
-Copy `vault/` somewhere, and optionally make it a git repository:
+Copy `vault/` somewhere:
 
 ```sh
 git clone https://github.com/anormalrobot/second-brain.git
 cp -r second-brain/vault ~/second-brain-vault
-cd ~/second-brain-vault && git init
 ```
 
 Optionally link the `brain` skill for both clients (run from the directory you cloned into):
@@ -22,18 +21,11 @@ mkdir -p ~/.claude/skills ~/.agents/skills && ln -s "$PWD/second-brain/skill/bra
 
 ## Use
 
-**Claude Code**: `claude --add-dir ~/second-brain-vault`, or `/add-dir ~/second-brain-vault` in a session. To keep a
-project's preferences after compaction, link its note as `CLAUDE.local.md` in the project root (Claude Code reloads
-that file after compaction):
-
-```sh
-ln -s ~/second-brain-vault/projects/<name>.md CLAUDE.local.md
-echo CLAUDE.local.md >> "$(git rev-parse --git-path info/exclude)"   # in a git repo, so it isn't committed
-```
+**Claude Code**: `claude --add-dir ~/second-brain-vault`, or `/add-dir ~/second-brain-vault` in a session.
 
 **Codex**: `codex --add-dir ~/second-brain-vault`, and tell it to read the vault's `AGENTS.md`.
 
-With the skill linked, type `/brain` (Codex: `$brain`) or just start working; in Claude Code it also creates the link.
+With the skill linked, you can also type `/brain` (Codex: `$brain`).
 
 That's it.
 
